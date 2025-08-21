@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Promos estilo TikTok Mejoradas</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  body, html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: 'Poppins', sans-serif;
+    overflow: hidden;
+    background: linear-gradient(135deg, #f6d365, #fda085);
+  }
+
+  .card-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .card {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    background: #fff;
+    cursor: grab;
+    touch-action: none;
+    transform: translateY(100%);
+    transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+
+  .card.active {
+    transform: translateY(0%);
+    z-index: 10;
+  }
+
+  .card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(to top, rgba(0,0,0,0.8), rgba(0,0,0,0));
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    box-sizing: border-box;
+  }
+
+  .promo-tag {
+    background: #ff5e57;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 10px;
+    text-transform: uppercase;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+    width: fit-content;
+    margin-bottom: 8px;
+    animation: float 2s ease-in-out infinite alternate;
+  }
+
+  .card-title {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 5px 0;
+    text-shadow: 2px 2px 5px rgba(0,0,0,0.7);
+  }
+
+  .pack-price {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+  }
+
+  .price-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .price {
+    font-size: 30px;
+    font-weight: 700;
+    color: #ffffff;
+    background: rgba(34, 193, 195, 0.85);
+    padding: 6px 12px;
+    border-radius: 12px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+    border: 2px solid #22c1c3;
+    animation: pulse 1.5s ease-in-out infinite alternate;
+  }
+
+  .price-old {
+    font-size: 22px;
+    color: #ff7979;
+    text-decoration: line-through;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.4);
+  }
+
+  /* Indicador "Desliza hacia arriba" */
+  .swipe-up {
+    position: absolute;
+    bottom: 50px;
+    width: 100%;
+    text-align: center;
+    font-size: 18px;
+    color: white;
+    font-weight: 600;
+    text-shadow: 2px 2px 5px rgba(0,0,0,0.7);
+    animation: moveUp 1s ease-in-out infinite alternate;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  @keyframes moveUp {
+    0% { transform: translateY(0); opacity: 0.7; }
+    100% { transform: translateY(-20px); opacity: 1; }
+  }
+
+  @keyframes float {
+    0% { transform: translateY(0px); }
+    100% { transform: translateY(-5px); }
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.05); }
+  }
+</style>
+</head>
+<body>
+<div id="promoModal" style="
+    position: fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background: rgba(0,0,0,0.7);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index: 50;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+">
+  <div style="
+      background: #fff;
+      padding: 25px 20px;
+      border-radius: 15px;
+      max-width: 300px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  ">
+    <h2 style="margin-bottom:15px; color:#22c1c3;">Promo del Día</h2>
+    <p style="margin-bottom:20px; font-weight:600;">¡No te pierdas esta oferta especial solo por hoy!</p>
+    <button id="closeModal" style="
+        background:#ff5e57;
+        color:white;
+        border:none;
+        padding:10px 20px;
+        border-radius:10px;
+        font-weight:700;
+        cursor:pointer;
+    ">Cerrar</button>
+  </div>
+</div>
+
+<div class="card-container">
+  <div class="swipe-up" id="swipeIndicator">⬆ Desliza hacia arriba</div>
+
+  <!-- Todas las cards originales -->
+  <div class="card active">
+    <img src="https://depositoelmayorista.com.ar/wp-content/uploads/2024/10/Diseno-sin-titulo-36.png" alt="Producto 4">
+    <div class="overlay">
+      <div class="promo-tag">PROMO</div>
+      <h2 class="card-title">ALFAJOR RASTA</h2>
+      <div class="pack-price">$12800 x18</div>
+      <div class="price-container">
+        <div class="price">$711</div>
+        <div class="price-old">$717</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <img src="https://dcdn-us.mitiendanube.com/stores/004/966/615/products/vino-tinto-vi-as-de-balbo-borgo-a-1-125-cc-1-40525-ded3e472bae6e8c06e17229846760744-1024-1024.webp" alt="Producto 1">
+    <div class="overlay">
+      <div class="promo-tag">SOLO ESTA SEMANA</div>
+      <h2 class="card-title">VIÑA DE BALBO BOTELLON 1,25L x6</h2>
+      <div class="pack-price">$11.500 x6</div>
+      <div class="price-container">
+        <div class="price">$1916</div>
+        <div class="price-old">$2200</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <img src="https://d22fxaf9t8d39k.cloudfront.net/105a3273c753019521279f2a5577aa67f265333b1b4a39190a8ea6f5ee88730d193971.jpg" alt="Producto 4">
+    <div class="overlay">
+      <div class="promo-tag">PROMO</div>
+      <h2 class="card-title">SPEED XL 473ml </h2>
+      <div class="pack-price">$21.576 x6</div>
+      <div class="price-container">
+        <div class="price">$1798</div>
+        <div class="price-old">$2000</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <img src="https://distribuidoramif.com.ar/wp-content/uploads/2024/08/9712919d-cd4b-4345-958d-ab6d3a4b20cc.jpg" alt="Producto 2">
+    <div class="overlay">
+      <div class="promo-tag">PROMO</div>
+      <h2 class="card-title">FERNET CASONI x6</h2>
+      <div class="pack-price">$3942 x6</div>
+      <div class="price-container">
+        <div class="price">$657</div>
+        <div class="price-old">$800</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <img src="https://http2.mlstatic.com/D_NQ_NP_886625-MLA85300259819_052025-O.webp" alt="Producto 3">
+    <div class="overlay">
+      <div class="promo-tag">PROMO</div>
+      <h2 class="card-title">TROVERO BOTELLON 1.25</h2>
+      <div class="pack-price">$9990 x6</div>
+      <div class="price-container">
+        <div class="price">$1665</div>
+        <div class="price-old">$1800</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <img src="https://www.villamayorista.com.ar/sistema/fotos/productos/producto_12162.jpg" alt="Producto 4">
+    <div class="overlay">
+      <div class="promo-tag">PROMO</div>
+      <h2 class="card-title">CERVEZA DESCARTABLE "GOLDEN SAFT" 1LT</h2>
+      <div class="pack-price">$8750 x6</div>
+      <div class="price-container">
+        <div class="price">$1458</div>
+        <div class="price-old">$1500</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <img src="https://elnenearg.vtexassets.com/arquivos/ids/170825/VINO-CONEJO-VERDE-ROSE-X750ML-1-14770.jpg?v=638708241691970000" alt="Producto 4">
+    <div class="overlay">
+      <div class="promo-tag">NUEVO</div>
+      <h2 class="card-title">CONEJO VERDE ROSE</h2>
+      <div class="pack-price">UNIDAD</div>
+      <div class="price-container">
+        <div class="price">$4000</div>
+        <div class="price-old">$4500</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <img src="https://ardiaprod.vtexassets.com/arquivos/ids/315141/Vino-Tinto-Nampe-Malbec-750-ml-_1.jpg?v=638599437584000000" alt="Producto 4">
+    <div class="overlay">
+      <div class="promo-tag">NUEVO</div>
+      <h2 class="card-title">NAMPE </h2>
+      <div class="pack-price">MAL/CAB/SYR/TEMP/MERL</div>
+      <div class="price-container">
+        <div class="price">$2185</div>
+        <div class="price-old">$4500</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Mostrar modal al cargar
+window.addEventListener('load', () => {
+    const modal = document.getElementById('promoModal');
+    modal.style.visibility = 'visible';
+    modal.style.opacity = '1';
+});
+
+// Cerrar modal
+document.getElementById('closeModal').addEventListener('click', () => {
+    const modal = document.getElementById('promoModal');
+    modal.style.opacity = '0';
+    setTimeout(()=>{ modal.style.visibility='hidden'; }, 300);
+});
+const cards = document.querySelectorAll('.card');
+const swipeIndicator = document.getElementById('swipeIndicator');
+let current = 0;
+
+// Inicializa posiciones
+cards.forEach((card, i) => {
+  if(i === 0) card.classList.add('active');
+});
+
+function showCard(index) {
+  const total = cards.length;
+  const newIndex = (index + total) % total;
+  cards.forEach((card, i) => card.classList.remove('active'));
+  cards[newIndex].classList.add('active');
+  current = newIndex;
+}
+
+// Swipe touch & mouse
+let startY = 0;
+let isDragging = false;
+
+function handleSwipe(endY) {
+  const diff = startY - endY;
+  if(diff > 50) showCard(current + 1);
+  else if(diff < -50) showCard(current - 1);
+  swipeIndicator.style.display = 'none';
+}
+
+document.addEventListener('touchstart', e => { startY = e.touches[0].clientY; isDragging = true; });
+document.addEventListener('touchend', e => { if(!isDragging) return; handleSwipe(e.changedTouches[0].clientY); isDragging=false; });
+document.addEventListener('mousedown', e => { startY = e.clientY; isDragging = true; });
+document.addEventListener('mouseup', e => { if(!isDragging) return; handleSwipe(e.clientY); isDragging=false; });
+</script>
+</body>
+</html>
